@@ -6,17 +6,37 @@ const navLinks = document.querySelectorAll('.nav-link');
 hamburger.addEventListener('click', () => {
     hamburger.classList.toggle('active');
     navMenu.classList.toggle('active');
+    
+    // Prevenir scroll del body cuando el menú está abierto
+    if (navMenu.classList.contains('active')) {
+        document.body.style.overflow = 'hidden';
+    } else {
+        document.body.style.overflow = '';
+    }
 });
 
 navLinks.forEach(link => {
     link.addEventListener('click', () => {
         hamburger.classList.remove('active');
         navMenu.classList.remove('active');
+        document.body.style.overflow = '';
     });
+});
+
+// Cerrar menú al hacer clic fuera de él
+document.addEventListener('click', (e) => {
+    if (navMenu.classList.contains('active') && 
+        !navMenu.contains(e.target) && 
+        !hamburger.contains(e.target)) {
+        hamburger.classList.remove('active');
+        navMenu.classList.remove('active');
+        document.body.style.overflow = '';
+    }
 });
 
 // Navbar scroll effect
 const navbar = document.getElementById('navbar');
+const heroSubtitle = document.querySelector('.hero-subtitle');
 let lastScroll = 0;
 
 window.addEventListener('scroll', () => {
@@ -30,6 +50,13 @@ window.addEventListener('scroll', () => {
         navbar.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.1)';
     }
     
+    // Ocultar subtítulo cuando el usuario hace scroll
+    if (currentScroll > 200) {
+        if (heroSubtitle) heroSubtitle.classList.add('hidden');
+    } else {
+        if (heroSubtitle) heroSubtitle.classList.remove('hidden');
+    }
+    
     lastScroll = currentScroll;
 });
 
@@ -39,7 +66,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         e.preventDefault();
         const target = document.querySelector(this.getAttribute('href'));
         if (target) {
-            const offsetTop = target.offsetTop - 80;
+            const offsetTop = target.offsetTop - 100;
             window.scrollTo({
                 top: offsetTop,
                 behavior: 'smooth'
@@ -162,26 +189,8 @@ const heroTitle = document.querySelector('.hero-title');
 if (heroTitle) {
     const titleLines = heroTitle.querySelectorAll('.title-line');
     titleLines.forEach((line, index) => {
-        line.style.opacity = '0';
-        setTimeout(() => {
-            line.style.transition = 'opacity 1s ease-out';
-            line.style.opacity = '1';
-        }, index * 300);
-    });
-}
-
-// Scroll suave al hacer clic en "Explorar"
-const heroScroll = document.querySelector('.hero-scroll');
-if (heroScroll) {
-    heroScroll.addEventListener('click', () => {
-        const contexto = document.querySelector('#contexto');
-        if (contexto) {
-            const offsetTop = contexto.offsetTop - 80;
-            window.scrollTo({
-                top: offsetTop,
-                behavior: 'smooth'
-            });
-        }
+        line.style.opacity = '1';
+        line.style.transition = 'opacity 1s ease-out';
     });
 }
 
